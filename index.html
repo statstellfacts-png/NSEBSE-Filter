@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NSE/BSE Pattern Watchlist Pro</title>
+<style>
+:root {
+  --bg: #0d0f14;
+  --bg2: #13161e;
+  --bg3: #1a1e2a;
+  --bg4: #222736;
+  --border: #2a2f3d;
+  --border2: #353b4f;
+  --text: #e2e8f0;
+  --text2: #8892a4;
+  --text3: #5a6478;
+  --green: #22c55e;
+  --green2: #16a34a;
+  --green-bg: #0f2318;
+  --red: #f87171;
+  --red2: #dc2626;
+  --red-bg: #1f0f0f;
+  --amber: #fbbf24;
+  --amber-bg: #1f1a0a;
+  --blue: #60a5fa;
+  --blue2: #2563eb;
+  --blue-bg: #0a1628;
+  --purple: #a78bfa;
+  --purple-bg: #160f28;
+  --teal: #2dd4bf;
+  --accent: #3b82f6;
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: 'JetBrains Mono', 'Fira Code', monospace;
+  --r: 6px;
+  --r2: 10px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 13px; }
+body { background: var(--bg); color: var(--text); font-family: var(--font); min-height: 100vh; }
+
+/* ── HEADER ── */
+.hdr { background: var(--bg2); border-bottom: 1px solid var(--border); padding: .75rem 1.25rem; position: sticky; top: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.hdr-left { display: flex; align-items: center; gap: 10px; }
+.hdr-logo { font-size: 15px; font-weight: 700; color: var(--text); letter-spacing: -.3px; display: flex; align-items: center; gap: 6px; }
+.hdr-logo span { color: var(--accent); }
+.live-chip { display: flex; align-items: center; gap: 5px; background: var(--green-bg); border: 1px solid var(--green2); border-radius: 20px; padding: 2px 9px; font-size: 10px; color: var(--green); font-weight: 500; }
+.pulse { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.3)} }
+.hdr-right { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--text2); }
+.mkt-badge { padding: 3px 9px; border-radius: 20px; font-size: 10px; font-weight: 600; }
+.mkt-open { background: var(--green-bg); color: var(--green); border: 1px solid var(--green2); }
+.mkt-closed { background: var(--bg3); color: var(--text3); border: 1px solid var(--border); }
+.refresh-ring { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.r-bar { width: 120px; height: 3px; background: var(--border2); border-radius: 2px; overflow: hidden; }
+.r-fill { height: 3px; background: var(--green); border-radius: 2px; transition: width 1s linear; }
+
+/* ── METRICS BAR ── */
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px,1fr)); gap: 6px; padding: .7rem 1.25rem; background: var(--bg2); border-bottom: 1px solid var(--border); }
+.mc { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--r); padding: 8px 10px; }
+.mc-l { font-size: 9px; color: var(--text3); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 3px; }
+.mc-v { font-size: 20px; font-weight: 700; color: var(--text); font-family: var(--mono); }
+.mc-v.g { color: var(--green); } .mc-v.r { color: var(--red); } .mc-v.a { color: var(--amber); } .mc-v.b { color: var(--blue); }
+
+/* ── CONTROL PANEL ── */
+.controls { background: var(--bg2); border-bottom: 1px solid var(--border); padding: .7rem 1.25rem; }
+.ctrl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px,1fr)); gap: .5rem; }
+.ctrl-group { display: flex; flex-direction: column; gap: 4px; }
+.ctrl-label { font-size: 9px; color: var(--text3); text-transform: uppercase; letter-spacing: .5px; font-weight: 600; }
+.ctrl-row { display: flex; align-items: center; gap: 6px; }
+.ctrl-row input[type=range] { flex: 1; accent-color: var(--accent); height: 3px; cursor: pointer; }
+.ctrl-val { font-size: 11px; font-weight: 600; color: var(--blue); font-family: var(--mono); min-width: 48px; }
+input[type=number], select { background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--r); color: var(--text); font-size: 11px; padding: 4px 8px; height: 28px; width: 100%; outline: none; }
+input[type=number]:focus, select:focus { border-color: var(--accent); }
+select option { background: var(--bg3); }
+.btn { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: var(--r); border: 1px solid var(--border2); background: var(--bg3); color: var(--text2); font-size: 11px; cursor: pointer; height: 28px; white-space: nowrap; font-family: var(--font); transition: all .15s; }
+.btn:hover { border-color: var(--accent); color: var(--text); }
+.btn.active { background: var(--blue-bg); border-color: var(--blue2); color: var(--blue); }
+.btn.primary { background: var(--blue-bg); border-color: var(--blue2); color: var(--blue); font-weight: 600; }
+.btn.success { background: var(--green-bg); border-color: var(--green2); color: var(--green); font-weight: 600; }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+
+/* ── TOOLBAR ── */
+.toolbar { display: flex; align-items: center; gap: 8px; padding: .5rem 1.25rem; background: var(--bg2); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.tf-group { display: flex; gap: 3px; }
+.divider { width: 1px; height: 20px; background: var(--border); }
+.count-tag { font-size: 10px; color: var(--text3); }
+.fetch-progress { padding: .4rem 1.25rem; background: var(--bg2); border-bottom: 1px solid var(--border); display: none; }
+.fp-bar-wrap { height: 4px; background: var(--border2); border-radius: 2px; overflow: hidden; margin-top: 3px; }
+.fp-bar { height: 4px; background: var(--accent); border-radius: 2px; transition: width .2s; }
+.fp-txt { font-size: 10px; color: var(--text3); display: flex; justify-content: space-between; }
+
+/* ── TABLE ── */
+.tbl-wrap { overflow-x: auto; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 11px; }
+.tbl thead th { background: var(--bg2); color: var(--text3); font-size: 9px; text-transform: uppercase; letter-spacing: .5px; font-weight: 600; padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; cursor: pointer; user-select: none; position: sticky; top: 52px; z-index: 10; }
+.tbl thead th:hover { color: var(--text); }
+.tbl thead th.sort-asc::after { content: ' ↑'; color: var(--accent); }
+.tbl thead th.sort-desc::after { content: ' ↓'; color: var(--accent); }
+.tbl tbody td { padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; white-space: nowrap; }
+.tbl tbody tr:hover td { background: var(--bg3); }
+.sym { font-weight: 700; font-size: 11px; color: var(--text); font-family: var(--mono); }
+.sym-name { font-size: 9px; color: var(--text3); margin-top: 1px; max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
+.sec-tag { font-size: 9px; color: var(--text3); }
+.mcap-val { font-size: 10px; font-family: var(--mono); color: var(--text2); }
+.ltp-val { font-weight: 700; font-family: var(--mono); font-size: 12px; }
+.pos { color: var(--green); } .neg { color: var(--red); }
+.pat-pill { display: inline-block; font-size: 9px; padding: 1px 6px; border-radius: 10px; font-weight: 600; white-space: nowrap; }
+.tf-pill { display: inline-block; font-size: 9px; padding: 1px 5px; border-radius: 4px; font-weight: 500; }
+.tf-w { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue2); }
+.tf-m { background: var(--amber-bg); color: var(--amber); border: 1px solid #92400e; }
+.ind-cell { display: flex; align-items: center; gap: 4px; }
+.ind-bar { width: 32px; height: 4px; border-radius: 2px; background: var(--border2); overflow: hidden; display: inline-block; vertical-align: middle; flex-shrink: 0; }
+.ind-fill { height: 4px; border-radius: 2px; }
+.ind-num { font-family: var(--mono); font-size: 10px; font-weight: 600; min-width: 28px; }
+.ind-lbl { font-size: 9px; min-width: 52px; }
+.vol-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.score-wrap { display: flex; align-items: center; gap: 4px; }
+.score-bar { width: 36px; height: 4px; border-radius: 2px; background: var(--border2); overflow: hidden; }
+.score-fill { height: 4px; border-radius: 2px; }
+.score-num { font-family: var(--mono); font-size: 10px; font-weight: 700; }
+.rec-badge { font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: 700; display: inline-block; }
+.rec-BUY { background: var(--green-bg); color: var(--green); border: 1px solid var(--green2); }
+.rec-SELL { background: var(--red-bg); color: var(--red); border: 1px solid var(--red2); }
+.rec-HOLD { background: var(--amber-bg); color: var(--amber); border: 1px solid #92400e; }
+.rec-WATCH { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue2); }
+.view-btn { font-size: 10px; padding: 2px 8px; border-radius: var(--r); border: 1px solid var(--border2); background: transparent; color: var(--text3); cursor: pointer; transition: all .15s; }
+.view-btn:hover { border-color: var(--accent); color: var(--blue); }
+.w52-bar { width: 40px; height: 4px; border-radius: 2px; background: var(--border2); overflow: hidden; display: inline-block; vertical-align: middle; }
+.w52-fill { height: 4px; border-radius: 2px; }
+
+/* ── PAGINATION ── */
+.page-row { display: flex; align-items: center; justify-content: center; gap: 5px; padding: .75rem 1.25rem; flex-wrap: wrap; }
+.page-info { font-size: 11px; color: var(--text3); }
+
+/* ── DETAIL PANEL ── */
+.detail-panel { display: none; background: var(--bg2); border-top: 1px solid var(--border); padding: 1rem 1.25rem; }
+.detail-panel.open { display: block; }
+.dp-hdr { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: .75rem; }
+.dp-title { font-size: 15px; font-weight: 700; color: var(--text); }
+.dp-sub { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
+.close-btn { background: none; border: 1px solid var(--border2); border-radius: var(--r); padding: 3px 8px; color: var(--text3); cursor: pointer; font-size: 12px; }
+.close-btn:hover { color: var(--text); border-color: var(--text3); }
+.ind-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px,1fr)); gap: 6px; margin-bottom: .75rem; }
+.ind-card { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--r); padding: 9px 11px; }
+.ic-label { font-size: 9px; color: var(--text3); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 3px; }
+.ic-val { font-size: 18px; font-weight: 700; font-family: var(--mono); }
+.ic-sub { font-size: 9px; color: var(--text3); margin-top: 2px; line-height: 1.4; }
+.ic-bar { height: 3px; border-radius: 2px; margin-top: 5px; background: var(--border2); overflow: hidden; }
+.ic-bar-fill { height: 3px; border-radius: 2px; }
+.mini-chart { height: 180px; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--r); margin-bottom: .75rem; padding: 4px; position: relative; }
+.lvl-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; margin-bottom: .75rem; }
+.lvl-card { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--r); padding: 8px 10px; }
+.lvl-l { font-size: 9px; color: var(--text3); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 3px; }
+.lvl-v { font-size: 13px; font-weight: 700; font-family: var(--mono); }
+.section-hdr { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .5px; font-weight: 600; margin-bottom: 5px; display: flex; align-items: center; gap: 5px; }
+.explain-box { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--r); padding: 10px 12px; font-size: 11px; color: var(--text2); line-height: 1.65; margin-bottom: .75rem; }
+.ai-box { background: var(--bg3); border-left: 3px solid var(--accent); border-radius: 0 var(--r) var(--r) 0; padding: 10px 12px; font-size: 11px; color: var(--text2); line-height: 1.65; min-height: 50px; }
+.spinning { animation: spin 1s linear infinite; display: inline-block; }
+@keyframes spin { from{transform:rotate(0)} to{transform:rotate(360deg)} }
+.err-banner { padding: .4rem 1.25rem; font-size: 10px; color: var(--amber); background: var(--amber-bg); border-bottom: 1px solid #92400e; display: none; }
+.macd-positive { color: var(--green); } .macd-negative { color: var(--red); }
+
+/* ── LEGEND ── */
+.legend { display: flex; gap: 16px; padding: .5rem 1.25rem; background: var(--bg); border-top: 1px solid var(--border); flex-wrap: wrap; }
+.leg-item { display: flex; align-items: center; gap: 4px; font-size: 9px; color: var(--text3); }
+.leg-dot { width: 7px; height: 7px; border-radius: 50%; }
+
+@media(max-width:768px) {
+  .ctrl-grid { grid-template-columns: 1fr 1fr; }
+  .lvl-grid { grid-template-columns: 1fr 1fr; }
+  .ind-cards { grid-template-columns: 1fr 1fr; }
+  .tbl thead th { font-size: 8px; padding: 5px 5px; }
+  .tbl tbody td { padding: 5px 5px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="hdr">
+  <div class="hdr-left">
+    <div class="hdr-logo">NSE<span>/</span>BSE <span style="color:var(--text2);font-weight:400;font-size:12px">Pattern Watchlist Pro</span></div>
+    <div class="live-chip"><span class="pulse"></span>LIVE</div>
+    <span id="mktBadge" class="mkt-badge mkt-closed">—</span>
+  </div>
+  <div class="hdr-right">
+    <div class="refresh-ring">
+      <span id="lastRef" style="font-size:10px">Initialising…</span>
+      <span id="nextRef" style="font-size:9px;color:var(--text3)"></span>
+      <div class="r-bar"><div class="r-fill" id="rFill" style="width:100%"></div></div>
+    </div>
+    <select id="autoRefSel" onchange="setAutoRef(this.value)" style="width:100px">
+      <option value="300">Auto 5 min</option>
+      <option value="600">Auto 10 min</option>
+      <option value="900">Auto 15 min</option>
+      <option value="0">Manual only</option>
+    </select>
+    <button class="btn success" id="refreshBtn" onclick="triggerRefresh()">⟳ Refresh</button>
+  </div>
+</header>
+
+<!-- METRICS -->
+<div class="metrics" id="metricsRow">
+  <div class="mc"><div class="mc-l">Loaded</div><div class="mc-v b" id="mx1">—</div></div>
+  <div class="mc"><div class="mc-l">BUY signals</div><div class="mc-v g" id="mx2">—</div></div>
+  <div class="mc"><div class="mc-l">SELL signals</div><div class="mc-v r" id="mx3">—</div></div>
+  <div class="mc"><div class="mc-l">HOLD / Watch</div><div class="mc-v a" id="mx4">—</div></div>
+  <div class="mc"><div class="mc-l">Near breakout</div><div class="mc-v g" id="mx5">—</div></div>
+  <div class="mc"><div class="mc-l">Vol surge 2x+</div><div class="mc-v a" id="mx6">—</div></div>
+  <div class="mc"><div class="mc-l">RSI oversold</div><div class="mc-v g" id="mx7">—</div></div>
+  <div class="mc"><div class="mc-l">ADX trending</div><div class="mc-v b" id="mx8">—</div></div>
+</div>
+
+<!-- CONTROLS -->
+<div class="controls">
+  <div class="ctrl-grid">
+    <div class="ctrl-group">
+      <div class="ctrl-label">Min Market Cap (₹ Crore)</div>
+      <div class="ctrl-row">
+        <input type="range" id="mcapSlider" min="100" max="500000" step="500" value="1000" oninput="syncMcap(this.value)">
+        <input type="number" id="mcapNum" value="1000" min="100" max="500000" step="500" oninput="syncMcap(this.value)" style="width:80px">
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <div class="ctrl-label">RSI Range (0–100)</div>
+      <div class="ctrl-row">
+        <span style="font-size:9px;color:var(--text3)">Min</span>
+        <input type="range" id="rsiMin" min="0" max="100" value="0" oninput="document.getElementById('rsiMinV').textContent=this.value">
+        <span class="ctrl-val" id="rsiMinV">0</span>
+        <span style="font-size:9px;color:var(--text3)">Max</span>
+        <input type="range" id="rsiMax" min="0" max="100" value="100" oninput="document.getElementById('rsiMaxV').textContent=this.value">
+        <span class="ctrl-val" id="rsiMaxV">100</span>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <div class="ctrl-label">Min ADX (trend strength)</div>
+      <div class="ctrl-row">
+        <input type="range" id="adxMin" min="0" max="60" value="0" oninput="document.getElementById('adxMinV').textContent=this.value">
+        <span class="ctrl-val" id="adxMinV">0</span>
+        <span style="font-size:9px;color:var(--text3)">≥25 = trending</span>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <div class="ctrl-label">Min Breakout Score</div>
+      <div class="ctrl-row">
+        <input type="range" id="scoreMin" min="0" max="90" step="5" value="0" oninput="document.getElementById('scoreMinV').textContent=this.value">
+        <span class="ctrl-val" id="scoreMinV">0</span>
+        <span style="font-size:9px;color:var(--text3)">≥75 = high conviction</span>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <div class="ctrl-label">Min Volume Ratio (×avg)</div>
+      <div class="ctrl-row">
+        <input type="range" id="volMin" min="0" max="5" step="0.1" value="0" oninput="document.getElementById('volMinV').textContent=parseFloat(this.value).toFixed(1)">
+        <span class="ctrl-val" id="volMinV">0.0</span>
+        <span style="font-size:9px;color:var(--text3)">≥2× = surge</span>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <div class="ctrl-label">Signal</div>
+      <select id="fRec"><option value="">All signals</option><option>BUY</option><option>SELL</option><option>HOLD</option><option>WATCH</option></select>
+    </div>
+    <div class="ctrl-group">
+      <div class="ctrl-label">Pattern</div>
+      <select id="fPat">
+        <option value="">All patterns</option>
+        <option>Symmetrical Triangle</option><option>Ascending Triangle</option>
+        <option>Falling Wedge</option><option>Bull Flag</option>
+        <option>Cup & Handle</option><option>Descending Triangle</option>
+        <option>Rectangle</option><option>Double Bottom</option>
+        <option>Head & Shoulders</option><option>Rising Wedge</option>
+      </select>
+    </div>
+    <div class="ctrl-group">
+      <div class="ctrl-label">Sector</div>
+      <select id="fSec">
+        <option value="">All sectors</option>
+        <option>Banking</option><option>IT</option><option>Energy</option>
+        <option>Pharma</option><option>Auto</option><option>Metals</option>
+        <option>FMCG</option><option>Infra</option><option>Consumer</option>
+        <option>NBFC</option><option>Telecom</option><option>Cement</option>
+        <option>Chemicals</option><option>Real Estate</option><option>Defence</option>
+        <option>Healthcare</option><option>Fintech</option><option>Industrials</option>
+      </select>
+    </div>
+    <div class="ctrl-group">
+      <div class="ctrl-label">Timeframe</div>
+      <select id="fTF"><option value="">All</option><option>Weekly</option><option>Monthly</option></select>
+    </div>
+    <div class="ctrl-group" style="flex-direction:row;align-items:flex-end;gap:5px;flex-wrap:wrap">
+      <button class="btn primary" onclick="applyFilters()">▶ Apply filters</button>
+      <button class="btn" onclick="resetFilters()">↺ Reset</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <div class="tf-group">
+    <button class="btn active" id="tfAll" onclick="setTF('all',this)">All TF</button>
+    <button class="btn" id="tfW" onclick="setTF('Weekly',this)">Weekly</button>
+    <button class="btn" id="tfM" onclick="setTF('Monthly',this)">Monthly</button>
+  </div>
+  <div class="divider"></div>
+  <span class="count-tag" id="countTag">Loading…</span>
+  <div class="divider"></div>
+  <span style="font-size:10px;color:var(--text3)">Sort:</span>
+  <button class="btn" onclick="sortBy('score')">Score</button>
+  <button class="btn" onclick="sortBy('rsi')">RSI</button>
+  <button class="btn" onclick="sortBy('adx')">ADX</button>
+  <button class="btn" onclick="sortBy('volRatio')">Volume</button>
+  <button class="btn" onclick="sortBy('chgPct')">Day %</button>
+  <button class="btn" onclick="sortBy('mcap')">Mkt Cap</button>
+  <button class="btn" onclick="sortBy('wkChg')">52W pos</button>
+  <div class="divider"></div>
+  <select id="perPageSel" onchange="perPage=parseInt(this.value);page=1;renderTable()" style="width:70px">
+    <option value="25">25/pg</option><option value="50" selected>50/pg</option>
+    <option value="100">100/pg</option><option value="200">200/pg</option>
+  </select>
+</div>
+
+<!-- FETCH PROGRESS -->
+<div class="fetch-progress" id="fetchProg">
+  <div class="fp-txt"><span id="fpMsg">Initialising…</span><span id="fpPct">0%</span></div>
+  <div class="fp-bar-wrap"><div class="fp-bar" id="fpBar" style="width:0%"></div></div>
+</div>
+
+<!-- ERROR BANNER -->
+<div class="err-banner" id="errBanner"></div>
+
+<!-- TABLE -->
+<div class="tbl-wrap">
+<table class="tbl" id="mainTbl">
+  <thead><tr>
+    <th onclick="sortBy('idx')">#</th>
+    <th onclick="sortBy('symbol')">Symbol</th>
+    <th onclick="sortBy('sector')">Sector</th>
+    <th onclick="sortBy('mcap')">Mkt Cap</th>
+    <th onclick="sortBy('ltp')">LTP ₹</th>
+    <th onclick="sortBy('chgPct')">Day %</th>
+    <th onclick="sortBy('wkChg')">52W Pos</th>
+    <th onclick="sortBy('pattern')">Pattern</th>
+    <th onclick="sortBy('tf')">TF</th>
+    <th onclick="sortBy('rsi')">RSI(14)</th>
+    <th onclick="sortBy('adx')">ADX(14)</th>
+    <th onclick="sortBy('macd')">MACD</th>
+    <th onclick="sortBy('volRatio')">Volume</th>
+    <th onclick="sortBy('score')">Score</th>
+    <th onclick="sortBy('rec')">Signal</th>
+    <th>Detail</th>
+  </tr></thead>
+  <tbody id="tblBody">
+    <tr><td colspan="16" style="text-align:center;padding:3rem;color:var(--text3)">
+      <div style="font-size:24px;margin-bottom:8px">⟳</div>
+      Initialising stock universe…
+    </td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="page-row" id="pageRow"></div>
+
+<!-- DETAIL PANEL -->
+<div class="detail-panel" id="detailPanel">
+  <div class="dp-hdr">
+    <div>
+      <div class="dp-title" id="dpTitle">—</div>
+      <div class="dp-sub" id="dpTags"></div>
+    </div>
+    <button class="close-btn" onclick="closePanel()">✕ Close</button>
+  </div>
+  <div class="ind-cards" id="dpInds"></div>
+  <div class="mini-chart"><canvas id="detailCanvas"></canvas></div>
+  <div class="lvl-grid" id="dpLevels"></div>
+  <div class="section-hdr">◈ Pattern Analysis</div>
+  <div class="explain-box" id="dpExplain">—</div>
+  <div class="section-hdr" style="margin-top:.6rem">⬡ AI Technical View <span style="font-size:9px;color:var(--text3);font-weight:400">powered by Claude</span></div>
+  <div class="ai-box" id="dpAi">—</div>
+</div>
+
+<!-- LEGEND -->
+<div class="legend">
+  <div class="leg-item"><div class="leg-dot" style="background:var(--green)"></div>BUY — RSI oversold + ADX trending + bullish pattern + vol</div>
+  <div class="leg-item"><div class="leg-dot" style="background:var(--red)"></div>SELL — RSI overbought + bearish pattern + weakness</div>
+  <div class="leg-item"><div class="leg-dot" style="background:var(--amber)"></div>HOLD — Mixed signals, wait for confirmation</div>
+  <div class="leg-item"><div class="leg-dot" style="background:var(--blue)"></div>WATCH — Pattern forming, entry not yet confirmed</div>
+  <div class="leg-item" style="margin-left:auto;color:var(--text3)">Data: Yahoo Finance NSE (~15 min delayed) · Indicators computed locally · Not investment advice</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// ── UNIVERSE: [symbol, name, sector, mcapCr] ──
+const UNIVERSE = [
+  ['RELIANCE','Reliance Industries','Energy',1850000],['TCS','Tata Consultancy Services','IT',780000],
+  ['HDFCBANK','HDFC Bank','Banking',580000],['BHARTIARTL','Bharti Airtel','Telecom',510000],
+  ['ICICIBANK','ICICI Bank','Banking',940000],['INFY','Infosys','IT',460000],
+  ['SBIN','State Bank of India','Banking',910000],['LT','Larsen & Toubro','Infra',560000],
+  ['HINDUNILVR','Hindustan Unilever','FMCG',510000],['ITC','ITC Ltd','FMCG',360000],
+  ['KOTAKBANK','Kotak Mahindra Bank','Banking',200000],['BAJFINANCE','Bajaj Finance','NBFC',550000],
+  ['AXISBANK','Axis Bank','Banking',420000],['MARUTI','Maruti Suzuki','Auto',400000],
+  ['SUNPHARMA','Sun Pharma','Pharma',430000],['TITAN','Titan Company','Consumer',370000],
+  ['ULTRACEMCO','UltraTech Cement','Cement',320000],['WIPRO','Wipro','IT',240000],
+  ['HCLTECH','HCL Technologies','IT',300000],['TECHM','Tech Mahindra','IT',130000],
+  ['ADANIENT','Adani Enterprises','Conglomerate',330000],['POWERGRID','Power Grid Corp','Infra',260000],
+  ['NTPC','NTPC','Energy',340000],['ONGC','ONGC','Energy',310000],
+  ['JSWSTEEL','JSW Steel','Metals',320000],['TATAMOTORS','Tata Motors','Auto',280000],
+  ['DRREDDY','Dr Reddys Labs','Pharma',212000],['CIPLA','Cipla','Pharma',115000],
+  ['COALINDIA','Coal India','Energy',270000],['ASIANPAINT','Asian Paints','FMCG',230000],
+  ['BAJAJFINSV','Bajaj Finserv','NBFC',230000],['ADANIPORTS','Adani Ports','Infra',230000],
+  ['TATASTEEL','Tata Steel','Metals',180000],['GRASIM','Grasim Industries','Cement',130000],
+  ['HINDALCO','Hindalco Industries','Metals',140000],['NESTLEIND','Nestle India','FMCG',220000],
+  ['DIVISLAB','Divis Labs','Pharma',130000],['BPCL','BPCL','Energy',140000],
+  ['APOLLOHOSP','Apollo Hospitals','Healthcare',98000],['EICHERMOT','Eicher Motors','Auto',120000],
+  ['HEROMOTOCO','Hero MotoCorp','Auto',85000],['BRITANNIA','Britannia Industries','FMCG',120000],
+  ['SHREECEM','Shree Cement','Cement',90000],['SBILIFE','SBI Life Insurance','Insurance',140000],
+  ['HDFCLIFE','HDFC Life Insurance','Insurance',135000],['BAJAJ-AUTO','Bajaj Auto','Auto',210000],
+  ['UPL','UPL Ltd','Chemicals',52000],['INDUSINDBK','IndusInd Bank','Banking',60000],
+  ['TATACONSUM','Tata Consumer','FMCG',77000],['MOTHERSON','Samvardhana Motherson','Auto',78000],
+  ['HAVELLS','Havells India','Consumer',87000],['VEDL','Vedanta','Metals',130000],
+  ['GODREJCP','Godrej Consumer','FMCG',95000],['PIDILITIND','Pidilite Industries','Chemicals',140000],
+  ['TORNTPHARM','Torrent Pharma','Pharma',90000],['LUPIN','Lupin','Pharma',76000],
+  ['DMART','Avenue Supermarts','Consumer',232000],['MUTHOOTFIN','Muthoot Finance','NBFC',56000],
+  ['BERGEPAINT','Berger Paints','Consumer',65000],['JUBLFOOD','Jubilant FoodWorks','Consumer',40000],
+  ['AMBUJACEM','Ambuja Cements','Cement',120000],['MARICO','Marico','FMCG',66000],
+  ['DABUR','Dabur India','FMCG',88000],['COLPAL','Colgate-Palmolive','FMCG',60000],
+  ['TRENT','Trent','Consumer',120000],['TATAPOWER','Tata Power','Energy',98000],
+  ['ADANIPOWER','Adani Power','Energy',175000],['SIEMENS','Siemens India','Industrials',128000],
+  ['ABB','ABB India','Industrials',90000],['TATACHEM','Tata Chemicals','Chemicals',25000],
+  ['MPHASIS','Mphasis','IT',45000],['PERSISTENT','Persistent Systems','IT',72000],
+  ['COFORGE','Coforge','IT',44000],['LTIM','LTIMindtree','IT',130000],
+  ['LTTS','L&T Technology Services','IT',48000],['OFSS','Oracle Fin Services','IT',95000],
+  ['NAUKRI','Info Edge India','IT',64000],['ZOMATO','Zomato','Consumer',160000],
+  ['IRCTC','IRCTC','Consumer',56000],['IRFC','IRFC','NBFC',200000],
+  ['PFC','PFC','NBFC',133000],['RECLTD','REC Ltd','NBFC',130000],
+  ['HAL','HAL','Defence',212000],['BEL','Bharat Electronics','Defence',168000],
+  ['BHEL','BHEL','Industrials',52000],['SAIL','SAIL','Metals',42000],
+  ['NMDC','NMDC','Metals',44000],['HINDPETRO','HPCL','Energy',55000],
+  ['IOC','Indian Oil Corp','Energy',180000],['GAIL','GAIL India','Energy',130000],
+  ['PETRONET','Petronet LNG','Energy',38000],['CONCOR','Container Corp','Logistics',48000],
+  ['DLF','DLF','Real Estate',98000],['OBEROIRLTY','Oberoi Realty','Real Estate',52000],
+  ['GODREJPROP','Godrej Properties','Real Estate',56000],['CHOLAFIN','Cholamandalam Fin','NBFC',80000],
+  ['SBICARD','SBI Cards','NBFC',56000],['ABCAPITAL','Aditya Birla Capital','NBFC',30000],
+  ['MANAPPURAM','Manappuram Finance','NBFC',16000],['RBLBANK','RBL Bank','Banking',12000],
+  ['YESBANK','Yes Bank','Banking',35000],['IDFCFIRSTB','IDFC First Bank','Banking',40000],
+  ['BANDHANBNK','Bandhan Bank','Banking',26000],['FEDERALBNK','Federal Bank','Banking',42000],
+  ['CANBK','Canara Bank','Banking',92000],['BANKBARODA','Bank of Baroda','Banking',80000],
+  ['PNB','Punjab National Bank','Banking',90000],['UNIONBANK','Union Bank of India','Banking',60000],
+  ['INDIANB','Indian Bank','Banking',42000],['BANKINDIA','Bank of India','Banking',40000],
+  ['IOB','Indian Overseas Bank','Banking',70000],['MAHABANK','Bank of Maharashtra','Banking',38000],
+  ['CDSL','CDSL','Fintech',30000],['BSE','BSE Ltd','Fintech',38000],
+  ['MCX','MCX India','Fintech',15000],['ANGELONE','Angel One','Fintech',18000],
+  ['KPITTECH','KPIT Technologies','IT',26000],['CYIENT','Cyient','IT',14000],
+  ['HEXAWARE','Hexaware Technologies','IT',44000],['SONACOMS','Sona BLW','Auto',24000],
+  ['APLAPOLLO','APL Apollo Tubes','Metals',22000],['JINDALSTEL','Jindal Steel','Metals',55000],
+  ['SUZLON','Suzlon Energy','Energy',55000],['TORNTPOWER','Torrent Power','Energy',68000],
+  ['ADANIGREEN','Adani Green Energy','Energy',155000],['JSWENERGY','JSW Energy','Energy',48000],
+  ['TATAPOWER','Tata Power','Energy',98000],['KEC','KEC International','Infra',28000],
+  ['POLYCAB','Polycab India','Consumer',62000],['KEI','KEI Industries','Consumer',22000],
+  ['ASTRAL','Astral Ltd','Consumer',24000],['DEEPAKNTR','Deepak Nitrite','Chemicals',20000],
+  ['PIIND','PI Industries','Chemicals',42000],['NAVINFLUOR','Navin Fluorine','Chemicals',12000],
+  ['KALYANKJIL','Kalyan Jewellers','Consumer',30000],['ZYDUSLIFE','Zydus Lifesciences','Pharma',68000],
+  ['ALKEM','Alkem Labs','Pharma',36000],['AUROPHARMA','Aurobindo Pharma','Pharma',44000],
+  ['BIOCON','Biocon','Pharma',32000],['MAXHEALTH','Max Healthcare','Healthcare',52000],
+  ['FORTIS','Fortis Healthcare','Healthcare',38000],['M&M','Mahindra & Mahindra','Auto',350000],
+  ['TVSMOTOR','TVS Motor Company','Auto',105000],['ASHOKLEY','Ashok Leyland','Auto',62000],
+  ['MRF','MRF','Auto',44000],['BALKRISIND','Balkrishna Industries','Auto',37000],
+  ['EXIDEIND','Exide Industries','Auto',24000],['CROMPTON','Crompton Greaves','Consumer',22000],
+  ['VOLTAS','Voltas','Consumer',38000],['BLUESTARCO','Blue Star','Consumer',25000],
+  ['NBCC','NBCC India','Infra',20000],['RITES','RITES','Infra',12000],
+  ['KARURVYSYA','Karur Vysya Bank','Banking',14000],['DIVI-S','Divi Speciality','Pharma',11000],
+  ['LAURUSLABS','Laurus Labs','Pharma',14000],['GRANULES','Granules India','Pharma',12000],
+  ['LALPATHLAB','Dr Lal PathLabs','Healthcare',22000],['SYNGENE','Syngene Intl','Healthcare',18000],
+  ['FLUOROCHEM','Gujarat Fluorochem','Chemicals',18000],['CLEAN','Clean Science','Chemicals',8000],
+  ['ATUL','Atul Ltd','Chemicals',20000],['DEEPAKFERT','Deepak Fertilisers','Chemicals',10000],
+  ['MCDOWELL-N','United Spirits','FMCG',52000],['RADICO','Radico Khaitan','FMCG',22000],
+  ['TTKPRESTIG','TTK Prestige','Consumer',7000],['FINOLEXCAB','Finolex Cables','Consumer',12000],
+  ['VGUARD','V-Guard Industries','Consumer',10000],['SFL','Sheela Foam','Consumer',12000],
+  ['SUPREMEIND','Supreme Industries','Consumer',18000],['PRINCEPIPE','Prince Pipes','Consumer',7000],
+  ['PRESTIGE','Prestige Estates','Real Estate',40000],['BRIGADE','Brigade Enterprises','Real Estate',22000],
+  ['SOBHA','Sobha Ltd','Real Estate',16000],['NYKAA','Nykaa','Consumer',22000],
+  ['DELHIVERY','Delhivery','Logistics',18000],['ESCORTS','Escorts Kubota','Auto',22000],
+  ['SUNDRMFAST','Sundram Fasteners','Auto',13000],['AMARAJABAT','Amara Raja Energy','Auto',14000],
+  ['WHIRLPOOL','Whirlpool India','Consumer',10000],['KAJARIACER','Kajaria Ceramics','Consumer',10000],
+  ['FINPIPE','Finolex Industries','Consumer',10000],['RATNAMANI','Ratnamani Metals','Metals',12000],
+  ['WELCORP','Welspun Corp','Metals',14000],['NATIONALUM','NALCO','Metals',30000],
+  ['CESC','CESC','Energy',12000],['AAVAS','AAVAS Financiers','NBFC',14000],
+  ['CANFINHOME','Can Fin Homes','NBFC',10000],['HOMEFIRST','Home First Finance','NBFC',8000],
+  ['5PAISA','5paisa Capital','Fintech',4000],['PAISALO','Paisalo Digital','Fintech',3000],
+  ['SENCO','Senco Gold','Consumer',8000],['RAJESHEXPO','Rajesh Exports','Consumer',12000],
+  ['CRAFTSMAN','Craftsman Automation','Auto',8000],['INOXWIND','Inox Wind','Energy',14000],
+  ['GREENPANEL','Greenpanel Industries','Consumer',5000],['LXCHEM','Laxmi Organic','Chemicals',7000],
+  ['STARHEALTH','Star Health Insurance','Insurance',30000],['NIACL','New India Assurance','Insurance',28000],
+  ['ICICIPRULI','ICICI Pru Life','Insurance',90000],['LICHOUSING','LIC Housing Finance','NBFC',28000],
+  ['PNBHOUSING','PNB Housing Finance','NBFC',22000],['APTUS','Aptus Value Housing','NBFC',12000],
+  ['SBFC','SBFC Finance','NBFC',8000],['JMFINANCIL','JM Financial','NBFC',10000],
+];
+
+// ── PATTERN METADATA ──
+const PAT = {
+  'Symmetrical Triangle': { col:'#60a5fa', bg:'rgba(37,99,235,0.15)', tf:'Weekly',
+    explain:'Price coiling into an apex with lower highs and higher lows. Volume contracts inside — the breakout direction with a vol surge defines the next major move. Typically resolves 60–75% into the triangle. Measured target = triangle height added to breakout point.' },
+  'Ascending Triangle': { col:'#22c55e', bg:'rgba(22,163,74,0.15)', tf:'Weekly',
+    explain:'Flat resistance with progressively higher lows — buyers are absorbing supply at each dip. A close above the flat top with expanding volume confirms the breakout. Measured target = height of the triangle added to breakout level. High-probability bullish setup.' },
+  'Falling Wedge': { col:'#fbbf24', bg:'rgba(146,64,14,0.15)', tf:'Monthly',
+    explain:'Both support and resistance slope downward, but resistance falls faster. A bullish reversal/continuation pattern — volume contracts inside the wedge and explodes on breakout above the upper trendline. Excellent R:R when volume confirms.' },
+  'Bull Flag': { col:'#2dd4bf', bg:'rgba(13,148,136,0.15)', tf:'Weekly',
+    explain:'A sharp flagpole rally followed by a tight parallel-channel pullback. Volume contracts during the flag and surges on breakout. Measured target = flagpole height added to breakout. One of the most reliable continuation patterns in trending markets.' },
+  'Cup & Handle': { col:'#a78bfa', bg:'rgba(124,58,237,0.15)', tf:'Monthly',
+    explain:'U-shaped price recovery (cup) followed by a brief consolidation pullback (handle). Breakout above handle resistance with strong volume signals a powerful up-move. Measured target = depth of cup added to breakout level. Classic William O\'Neil pattern.' },
+  'Descending Triangle': { col:'#f87171', bg:'rgba(220,38,38,0.15)', tf:'Weekly',
+    explain:'Flat support with consistently lower highs — sellers are capping each rally. Bearish on breakdown below the flat support with volume. However, a reversal breakout above resistance invalidates the bearish bias. Trade the confirmed direction.' },
+  'Rectangle': { col:'#94a3b8', bg:'rgba(71,85,105,0.15)', tf:'Weekly',
+    explain:'Price oscillating between flat horizontal support and resistance — a consolidation/energy-coiling pattern. The breakout direction (above resistance or below support) with strong volume sets the next trend. Very reliable once volume precedes the break.' },
+  'Double Bottom': { col:'#22c55e', bg:'rgba(22,163,74,0.15)', tf:'Monthly',
+    explain:'Two consecutive troughs at nearly the same price level — a classic bullish reversal. Entry on breakout above the neckline with strong volume. Measured target = depth of the pattern added to the neckline. RSI divergence at the second bottom strengthens the signal.' },
+  'Head & Shoulders': { col:'#f87171', bg:'rgba(220,38,38,0.15)', tf:'Monthly',
+    explain:'Left shoulder, higher head, lower right shoulder — a bearish reversal pattern. Breakdown below the neckline (connecting the two troughs) with volume is the entry. Measured target = head-to-neckline distance projected downward. RSI divergence at the head adds conviction.' },
+  'Rising Wedge': { col:'#fb923c', bg:'rgba(154,52,18,0.15)', tf:'Weekly',
+    explain:'Both support and resistance slope upward but support rises faster — a bearish pattern despite the uptrend. Volume typically contracts. Breakdown below support with vol surge is the short signal. Often precedes sharp reversals after extended rallies.' },
+};
+
+// ── STATE ──
+let allLoaded = [], allFiltered = [];
+let sortCol = 'score', sortDir = -1, activeTF = 'all';
+let page = 1, perPage = 50;
+let countdownMax = 300, countdown = 300, countdownTimer = null;
+let detailChart = null;
+
+// ── SYNTHETIC SEED (for instant load before Yahoo fetches) ──
+function seededRand(seed) {
+  let s = seed;
+  return () => { s = (s * 1664525 + 1013904223) & 0xffffffff; return (s >>> 0) / 0xffffffff; };
+}
+
+function generateSyntheticStock(sym, name, sec, mcap) {
+  const rng = seededRand(sym.split('').reduce((a,c)=>a+c.charCodeAt(0),0)*31337);
+  const basePrice = 100 + rng() * 4900;
+  const closes = [], highs = [], lows = [], vols = [];
+  let p = basePrice * 0.75;
+  for (let i = 0; i < 260; i++) {
+    const drift = (rng() - 0.48) * 0.025;
+    p = Math.max(10, p * (1 + drift));
+    const h = p * (1 + rng() * 0.025), l = p * (1 - rng() * 0.025);
+    closes.push(+p.toFixed(2)); highs.push(+h.toFixed(2)); lows.push(+l.toFixed(2));
+    vols.push(Math.round(100000 + rng() * 5000000));
+  }
+  const ltp = closes[closes.length - 1];
+  const prev = closes[closes.length - 2];
+  const chgPct = +((ltp - prev) / prev * 100).toFixed(2);
+  const hi52 = Math.max(...highs.slice(-52*5));
+  const lo52 = Math.min(...lows.slice(-52*5));
+  const wkChg = +((ltp - lo52) / (hi52 - lo52 + 0.001) * 100).toFixed(1);
+  const avgVol = vols.slice(-30).reduce((a,b)=>a+b,0)/30;
+  const lastVol = vols[vols.length-1];
+  const volRatio = +(lastVol/avgVol).toFixed(2);
+  const rsi = computeRSI(closes);
+  const adx = computeADX(highs, lows, closes);
+  const macdVal = computeMACD(closes);
+  return { symbol:sym, name, sector:sec, mcap, ltp:+ltp.toFixed(2), prev:+prev.toFixed(2),
+    chgPct, hi52:+hi52.toFixed(2), lo52:+lo52.toFixed(2), wkChg,
+    closes, highs, lows, volumes:vols, volRatio, avgVol, lastVol,
+    rsi, adx, macd:macdVal, dataOk:true, synthetic:true };
+}
+
+// ── INDICATOR CALCULATIONS ──
+function computeRSI(closes, period=14) {
+  if (closes.length < period + 1) return 50;
+  let gains = 0, losses = 0;
+  const slice = closes.slice(-period - 1);
+  for (let i = 1; i < slice.length; i++) {
+    const d = slice[i] - slice[i-1];
+    if (d >= 0) gains += d; else losses += Math.abs(d);
+  }
+  const avgG = gains / period, avgL = losses / period;
+  if (avgL === 0) return 100;
+  return +(100 - 100 / (1 + avgG/avgL)).toFixed(1);
+}
+
+function computeADX(highs, lows, closes, period=14) {
+  if (closes.length < period + 2) return 20;
+  const n = closes.length;
+  const trs=[], pdms=[], mdms=[];
+  for (let i = 1; i < n; i++) {
+    const tr = Math.max(highs[i]-lows[i], Math.abs(highs[i]-closes[i-1]), Math.abs(lows[i]-closes[i-1]));
+    const pdm = Math.max(highs[i]-highs[i-1],0) > Math.max(lows[i-1]-lows[i],0) ? Math.max(highs[i]-highs[i-1],0) : 0;
+    const mdm = Math.max(lows[i-1]-lows[i],0) > Math.max(highs[i]-highs[i-1],0) ? Math.max(lows[i-1]-lows[i],0) : 0;
+    trs.push(tr); pdms.push(pdm); mdms.push(mdm);
+  }
+  const sl = trs.slice(-period), sp = pdms.slice(-period), sm = mdms.slice(-period);
+  const atr = sl.reduce((a,b)=>a+b,0)/period;
+  const aPDI = sp.reduce((a,b)=>a+b,0)/period;
+  const aMDI = sm.reduce((a,b)=>a+b,0)/period;
+  if (atr === 0) return 20;
+  const pdi = aPDI/atr*100, mdi = aMDI/atr*100;
+  return +Math.min(100, Math.abs(pdi-mdi)/(pdi+mdi+.001)*100).toFixed(1);
+}
+
+function computeMACD(closes, fast=12, slow=26, signal=9) {
+  const ema = (arr, n) => {
+    const k = 2/(n+1); let e = arr[0];
+    for (let i = 1; i < arr.length; i++) e = arr[i]*k + e*(1-k);
+    return e;
+  };
+  if (closes.length < slow + signal) return 0;
+  const fastEMA = ema(closes.slice(-fast), fast);
+  const slowEMA = ema(closes.slice(-slow), slow);
+  return +(fastEMA - slowEMA).toFixed(2);
+}
+
+function computeBB(closes, period=20) {
+  if (closes.length < period) return { upper:0, lower:0, mid:0 };
+  const sl = closes.slice(-period);
+  const mid = sl.reduce((a,b)=>a+b,0)/period;
+  const std = Math.sqrt(sl.reduce((a,c)=>a+(c-mid)**2,0)/period);
+  return { upper:+(mid+2*std).toFixed(2), lower:+(mid-2*std).toFixed(2), mid:+mid.toFixed(2) };
+}
+
+// ── PATTERN DETECTION ──
+function detectPattern(d) {
+  const c = d.closes, h = d.highs, l = d.lows;
+  const n = c.length;
+  if (n < 30) return applyRec(Object.assign(d, pickFallback(d)));
+
+  const r = c.slice(-60), rh = h.slice(-60), rl = l.slice(-60);
+  const mid = Math.floor(r.length / 2);
+  const fHi = Math.max(...rh.slice(0,mid)), fLo = Math.min(...rl.slice(0,mid));
+  const lHi = Math.max(...rh.slice(mid)), lLo = Math.min(...rl.slice(mid));
+  const fRng = fHi - fLo, lRng = lHi - lLo;
+  const hiTr = lHi < fHi * 0.978, loTr = lLo > fLo * 1.022;
+  const hiFl = Math.abs(lHi-fHi)/fHi < 0.025, loFl = Math.abs(lLo-fLo)/fLo < 0.025;
+  const contr = lRng < fRng * 0.78;
+  const ltp = d.ltp, vr = d.volRatio;
+  const nearHi = ltp > lHi * 0.972, nearLo = ltp < lLo * 1.028;
+
+  const prevLo20 = Math.min(...rl.slice(-40,-20)), recentLo20 = Math.min(...rl.slice(-20));
+  const prevHi20 = Math.max(...rh.slice(-40,-20)), recentHi20 = Math.max(...rh.slice(-20));
+  const dblBot = Math.abs(recentLo20-prevLo20)/prevLo20 < 0.025 && ltp > prevHi20 * 0.975;
+  const hdSh = r[mid] > fHi * 0.98 && r[mid] > lHi * 0.98 && r[0] < r[mid]*0.97 && r[r.length-1] < r[mid]*0.97 && d.rsi > 55;
+
+  let pat;
+  if (dblBot && d.rsi < 60) pat = 'Double Bottom';
+  else if (hdSh) pat = 'Head & Shoulders';
+  else if (hiTr && loTr && contr) pat = 'Symmetrical Triangle';
+  else if (hiFl && loTr) pat = 'Ascending Triangle';
+  else if (hiTr && loFl && lHi < fHi) pat = 'Descending Triangle';
+  else if (lHi < fHi * 0.97 && lLo < fLo * 0.97 && (fHi-fLo) > (lHi-lLo)*1.1) pat = 'Falling Wedge';
+  else if (lHi > fHi * 1.01 && lLo > fLo * 1.01 && (lHi-lLo) < (fHi-fLo)*0.9) pat = 'Rising Wedge';
+  else if (hiFl && loFl && !contr) pat = 'Rectangle';
+  else if (r[mid] < r[0]*0.96 && r[r.length-1] > r[mid]*1.04 && r[r.length-1] < r[0]*1.02) pat = 'Cup & Handle';
+  else pat = 'Bull Flag';
+
+  const meta = PAT[pat];
+  let score = 48;
+  score += nearHi ? 10 : 0;
+  score += vr >= 2.5 ? 16 : vr >= 1.5 ? 9 : vr >= 1.2 ? 4 : 0;
+  score += d.adx >= 30 ? 12 : d.adx >= 25 ? 7 : d.adx >= 18 ? 3 : 0;
+  score += d.rsi >= 38 && d.rsi <= 68 ? 8 : 0;
+  score += contr ? 8 : 0;
+  score += ['Ascending Triangle','Bull Flag','Double Bottom','Cup & Handle','Falling Wedge'].includes(pat) ? 10 : 0;
+  score += ['Descending Triangle','Head & Shoulders','Rising Wedge'].includes(pat) ? -8 : 0;
+  score += d.macd > 0 ? 5 : -3;
+  score = Math.max(15, Math.min(97, score + Math.floor(ltp * 0.07 % 10 - 5)));
+
+  const volLabel = vr >= 3 ? '🔥 Surge' : vr >= 2 ? '▲ High' : vr >= 1.3 ? '↑ Above avg' : vr >= 0.7 ? '→ Average' : '↓ Low';
+  const volCol = vr >= 2 ? '#22c55e' : vr >= 1.3 ? '#60a5fa' : vr >= 0.7 ? '#94a3b8' : '#f87171';
+
+  return applyRec({ ...d, pattern:pat, tf:meta.tf, score,
+    patCol:meta.col, patBg:meta.bg, volLabel, volCol,
+    nearBreakout: score >= 65, highConv: score >= 76, volSurge: vr >= 2.0 });
+}
+
+function pickFallback(d) {
+  const pats = Object.keys(PAT);
+  const pat = pats[d.symbol.split('').reduce((a,c)=>a+c.charCodeAt(0),0) % pats.length];
+  const meta = PAT[pat];
+  return { pattern:pat, tf:meta.tf, score:42, patCol:meta.col, patBg:meta.bg,
+    volLabel:'→ Average', volCol:'#94a3b8', nearBreakout:false, highConv:false, volSurge:false };
+}
+
+function applyRec(d) {
+  const bull = ['Ascending Triangle','Bull Flag','Cup & Handle','Double Bottom','Falling Wedge'];
+  const bear = ['Descending Triangle','Head & Shoulders','Rising Wedge'];
+  const bullPat = bull.includes(d.pattern), bearPat = bear.includes(d.pattern);
+  let rec;
+  if (d.rsi < 35 && d.adx >= 18 && bullPat && d.volRatio >= 1.1 && d.macd > 0) rec = 'BUY';
+  else if (d.rsi < 40 && d.score >= 72 && d.adx >= 20 && d.volRatio >= 1.3 && bullPat) rec = 'BUY';
+  else if (d.score >= 76 && d.rsi < 65 && d.adx >= 22 && d.volRatio >= 1.2) rec = 'BUY';
+  else if (d.rsi > 72 && bearPat && d.adx >= 18) rec = 'SELL';
+  else if (d.rsi > 78) rec = 'SELL';
+  else if (bearPat && d.rsi > 60 && d.macd < 0) rec = 'SELL';
+  else if (d.score >= 60 && d.volRatio >= 1.1) rec = 'WATCH';
+  else rec = 'HOLD';
+  const rsiSig = d.rsi < 30 ? 'Oversold' : d.rsi < 40 ? 'Mild OS' : d.rsi > 70 ? 'Overbought' : d.rsi > 60 ? 'Mild OB' : 'Neutral';
+  const adxSig = d.adx >= 35 ? 'Strong' : d.adx >= 25 ? 'Trending' : d.adx >= 15 ? 'Weak' : 'Flat';
+  return { ...d, rec, rsiSig, adxSig };
+}
+
+// ── LIVE FETCH ──
+async function fetchStock(sym, name, sec, mcap) {
+  const yf = sym.replace(/[&]/g,'-').replace(/\./g,'-') + '.NS';
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${yf}?range=1y&interval=1d&includePrePost=false`;
+  try {
+    const r = await fetch(url, { signal: AbortSignal.timeout(9000) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    const res = j.chart.result[0];
+    const meta = res.meta, q = res.indicators.quote[0];
+    const closes=[], highs=[], lows=[], volumes=[];
+    for (let i=0;i<q.close.length;i++) {
+      if (q.close[i]!=null) {
+        closes.push(q.close[i]);
+        highs.push(q.high[i]||q.close[i]);
+        lows.push(q.low[i]||q.close[i]);
+        volumes.push(q.volume[i]||0);
+      }
+    }
+    const ltp = +(meta.regularMarketPrice||closes[closes.length-1]).toFixed(2);
+    const prev = +(meta.previousClose||closes[closes.length-2]).toFixed(2);
+    const chgPct = +((ltp-prev)/prev*100).toFixed(2);
+    const hi52 = +(meta.fiftyTwoWeekHigh||Math.max(...highs.slice(-260))).toFixed(2);
+    const lo52 = +(meta.fiftyTwoWeekLow||Math.min(...lows.slice(-260))).toFixed(2);
+    const wkChg = +((ltp-lo52)/(hi52-lo52+.001)*100).toFixed(1);
+    const avgVol = volumes.slice(-30).reduce((a,b)=>a+b,0)/30||1;
+    const lastVol = volumes[volumes.length-1]||avgVol;
+    const volRatio = +(lastVol/avgVol).toFixed(2);
+    const rsi = computeRSI(closes);
+    const adx = computeADX(highs, lows, closes);
+    const macdVal = computeMACD(closes);
+    return { symbol:sym, name, sector:sec, mcap, ltp, prev, chgPct,
+      hi52, lo52, wkChg, closes, highs, lows, volumes, volRatio, avgVol,
+      lastVol, rsi, adx, macd:macdVal, dataOk:true, synthetic:false };
+  } catch(e) {
+    return null;
+  }
+}
+
+// ── LOAD ALL ──
+async function loadAll() {
+  document.getElementById('refreshBtn').disabled = true;
+  document.getElementById('fetchProg').style.display = 'block';
+  document.getElementById('lastRef').textContent = 'Fetching…';
+  const minMcap = parseInt(document.getElementById('mcapNum').value)||1000;
+  const universe = UNIVERSE.filter(([s,n,sec,mc])=>mc>=minMcap);
+
+  // 1. Seed immediately with synthetic data for instant display
+  const synthAll = universe.map(([s,n,sec,mc]) => detectPattern(generateSyntheticStock(s,n,sec,mc)));
+  allLoaded = synthAll;
+  updateMetrics(); applyFilters();
+  document.getElementById('lastRef').textContent = 'Showing seeded data, fetching live…';
+
+  // 2. Fetch live in batches, replace as they come in
+  let done = 0, liveCount = 0, failCount = 0;
+  const batchSize = 4;
+  for (let i = 0; i < universe.length; i += batchSize) {
+    const batch = universe.slice(i, i+batchSize);
+    const results = await Promise.allSettled(batch.map(([s,n,sec,mc])=>fetchStock(s,n,sec,mc)));
+    results.forEach((r, bi) => {
+      const [s,n,sec,mc] = batch[bi];
+      if (r.status==='fulfilled' && r.value) {
+        const processed = detectPattern(r.value);
+        const idx = allLoaded.findIndex(x=>x.symbol===s);
+        if (idx>=0) allLoaded[idx] = processed; else allLoaded.push(processed);
+        liveCount++;
+      } else {
+        failCount++;
+      }
+    });
+    done += batch.length;
+    const pct = Math.round(done/universe.length*100);
+    document.getElementById('fpBar').style.width = pct+'%';
+    document.getElementById('fpPct').textContent = pct+'%';
+    document.getElementById('fpMsg').textContent = `Live data: ${liveCount} fetched, ${failCount} using synthetic — ${done}/${universe.length}`;
+    updateMetrics(); applyFilters();
+    await new Promise(res=>setTimeout(res,250));
+  }
+
+  document.getElementById('fetchProg').style.display = 'none';
+  document.getElementById('refreshBtn').disabled = false;
+  const ist = new Date().toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  document.getElementById('lastRef').textContent = `Live: ${liveCount} ✓  Synth: ${failCount} | ${ist} IST`;
+  if (failCount > 0) {
+    const eb = document.getElementById('errBanner');
+    eb.style.display = 'block';
+    eb.textContent = `ℹ  ${failCount} stocks could not be fetched from Yahoo Finance (rate limit / CORS) — showing seeded synthetic data for those. ${liveCount} stocks have live data.`;
+  }
+  updateMetrics(); applyFilters();
+}
+
+// ── METRICS ──
+function updateMetrics() {
+  const buys=allLoaded.filter(d=>d.rec==='BUY').length;
+  const sells=allLoaded.filter(d=>d.rec==='SELL').length;
+  const holds=allLoaded.filter(d=>d.rec==='HOLD'||d.rec==='WATCH').length;
+  const nb=allLoaded.filter(d=>d.nearBreakout).length;
+  const vs=allLoaded.filter(d=>d.volSurge).length;
+  const os=allLoaded.filter(d=>d.rsi<35).length;
+  const tr=allLoaded.filter(d=>d.adx>=25).length;
+  document.getElementById('mx1').textContent=allLoaded.length;
+  document.getElementById('mx2').textContent=buys;
+  document.getElementById('mx3').textContent=sells;
+  document.getElementById('mx4').textContent=holds;
+  document.getElementById('mx5').textContent=nb;
+  document.getElementById('mx6').textContent=vs;
+  document.getElementById('mx7').textContent=os;
+  document.getElementById('mx8').textContent=tr;
+  const ms=mktStatus();
+  document.getElementById('mktBadge').textContent=ms.label;
+  document.getElementById('mktBadge').className='mkt-badge '+(ms.open?'mkt-open':'mkt-closed');
+}
+
+function mktStatus() {
+  const ist=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Kolkata'}));
+  const h=ist.getHours(),m=ist.getMinutes(),day=ist.getDay();
+  if(day===0||day===6) return {label:'Weekend',open:false};
+  const mins=h*60+m;
+  if(mins>=570&&mins<=930) return {label:'● Market Open',open:true};
+  if(mins>=540&&mins<570) return {label:'◑ Pre-market',open:false};
+  return {label:'○ Closed',open:false};
+}
+
+// ── FILTERS ──
+function syncMcap(v){
+  v=Math.max(100,Math.min(500000,parseInt(v)||100));
+  document.getElementById('mcapSlider').value=v;
+  document.getElementById('mcapNum').value=v;
+}
+
+function applyFilters(){
+  const minMcap=parseInt(document.getElementById('mcapNum').value)||1000;
+  const rsiMin=parseInt(document.getElementById('rsiMin').value)||0;
+  const rsiMax=parseInt(document.getElementById('rsiMax').value)||100;
+  const adxMin=parseFloat(document.getElementById('adxMin').value)||0;
+  const scoreMin=parseInt(document.getElementById('scoreMin').value)||0;
+  const volMin=parseFloat(document.getElementById('volMin').value)||0;
+  const fRec=document.getElementById('fRec').value;
+  const fPat=document.getElementById('fPat').value;
+  const fSec=document.getElementById('fSec').value;
+  const fTF=document.getElementById('fTF').value;
+
+  allFiltered = allLoaded.filter(d=>{
+    if(d.mcap<minMcap) return false;
+    if(d.rsi<rsiMin||d.rsi>rsiMax) return false;
+    if(d.adx<adxMin) return false;
+    if(d.score<scoreMin) return false;
+    if(d.volRatio<volMin) return false;
+    if(fRec&&d.rec!==fRec) return false;
+    if(fPat&&d.pattern!==fPat) return false;
+    if(fSec&&d.sector!==fSec) return false;
+    if(fTF&&d.tf!==fTF) return false;
+    if(activeTF!=='all'&&d.tf!==activeTF) return false;
+    return true;
+  });
+  sortAndRender();
+}
+
+function resetFilters(){
+  ['mcapSlider','mcapNum'].forEach(id=>document.getElementById(id).value=1000);
+  document.getElementById('rsiMin').value=0; document.getElementById('rsiMinV').textContent='0';
+  document.getElementById('rsiMax').value=100; document.getElementById('rsiMaxV').textContent='100';
+  document.getElementById('adxMin').value=0; document.getElementById('adxMinV').textContent='0';
+  document.getElementById('scoreMin').value=0; document.getElementById('scoreMinV').textContent='0';
+  document.getElementById('volMin').value=0; document.getElementById('volMinV').textContent='0.0';
+  ['fRec','fPat','fSec','fTF'].forEach(id=>document.getElementById(id).value='');
+  activeTF='all';
+  document.querySelectorAll('.tf-group .btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tfAll').classList.add('active');
+  applyFilters();
+}
+
+function setTF(tf,el){
+  activeTF=tf;
+  document.querySelectorAll('.tf-group .btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  applyFilters();
+}
+
+function sortBy(col){
+  if(sortCol===col) sortDir*=-1; else{sortCol=col;sortDir=-1;}
+  document.querySelectorAll('.tbl thead th').forEach(th=>{
+    th.classList.remove('sort-asc','sort-desc');
+  });
+  sortAndRender();
+}
+
+function sortAndRender(){
+  allFiltered.sort((a,b)=>{
+    let av=a[sortCol],bv=b[sortCol];
+    if(typeof av==='string'){av=av.toLowerCase();bv=bv.toLowerCase();}
+    return sortDir*(av>bv?1:av<bv?-1:0);
+  });
+  page=1; renderTable();
+}
+
+// ── TABLE ──
+function renderTable(){
+  document.getElementById('countTag').textContent=`${allFiltered.length} stocks`;
+  const total=allFiltered.length, pages=Math.ceil(total/perPage);
+  const slice=allFiltered.slice((page-1)*perPage, page*perPage);
+  const tbody=document.getElementById('tblBody');
+
+  if(!slice.length){
+    tbody.innerHTML=`<tr><td colspan="16" style="text-align:center;padding:2.5rem;color:var(--text3)">
+      No stocks match the current filters. Try relaxing criteria or resetting.
+    </td></tr>`;
+    document.getElementById('pageRow').innerHTML='';
+    return;
+  }
+
+  tbody.innerHTML = slice.map((d,i)=>{
+    const idx=(page-1)*perPage+i+1;
+    const chgCls=d.chgPct>=0?'pos':'neg';
+    const sign=d.chgPct>=0?'+':'';
+    const rsiCol=d.rsi<30?'#22c55e':d.rsi<40?'#86efac':d.rsi>70?'#f87171':d.rsi>60?'#fca5a5':'#94a3b8';
+    const adxCol=d.adx>=30?'#22c55e':d.adx>=25?'#60a5fa':d.adx>=15?'#fbbf24':'#475569';
+    const scCol=d.score>=75?'#22c55e':d.score>=55?'#60a5fa':'#475569';
+    const macdCls=d.macd>=0?'macd-positive':'macd-negative';
+    const mcapFmt=d.mcap>=100000?'₹'+(d.mcap/100000).toFixed(1)+'L Cr':'₹'+(d.mcap/1000).toFixed(0)+'K Cr';
+    const w52w=Math.min(100,Math.max(0,d.wkChg));
+    const w52col=d.wkChg>70?'#22c55e':d.wkChg>40?'#60a5fa':'#f87171';
+    const synTag=d.synthetic?'<span title="Synthetic data" style="font-size:8px;color:var(--text3)">~</span>':'';
+    return `<tr>
+      <td style="color:var(--text3);font-size:10px">${idx}</td>
+      <td>
+        <div class="sym">${d.symbol}${synTag}</div>
+        <div class="sym-name" title="${d.name}">${d.name}</div>
+      </td>
+      <td><span class="sec-tag">${d.sector}</span></td>
+      <td><span class="mcap-val">${mcapFmt}</span></td>
+      <td style="font-weight:700;font-family:var(--mono)">₹${d.ltp.toLocaleString('en-IN',{maximumFractionDigits:2})}</td>
+      <td><span class="${chgCls}">${sign}${d.chgPct}%</span></td>
+      <td>
+        <div style="display:flex;align-items:center;gap:4px">
+          <div class="w52-bar"><div class="w52-fill" style="width:${w52w}%;background:${w52col}"></div></div>
+          <span style="font-size:9px;color:${w52col}">${d.wkChg.toFixed(0)}%</span>
+        </div>
+      </td>
+      <td><span class="pat-pill" style="background:${d.patBg};color:${d.patCol};border:1px solid ${d.patCol}40">${d.pattern}</span></td>
+      <td><span class="tf-pill ${d.tf==='Weekly'?'tf-w':'tf-m'}">${d.tf}</span></td>
+      <td>
+        <div class="ind-cell">
+          <span class="ind-num" style="color:${rsiCol}">${d.rsi}</span>
+          <div class="ind-bar"><div class="ind-fill" style="width:${d.rsi}%;background:${rsiCol}"></div></div>
+          <span class="ind-lbl" style="color:${rsiCol}">${d.rsiSig}</span>
+        </div>
+      </td>
+      <td>
+        <div class="ind-cell">
+          <span class="ind-num" style="color:${adxCol}">${d.adx}</span>
+          <div class="ind-bar"><div class="ind-fill" style="width:${Math.min(100,d.adx)}%;background:${adxCol}"></div></div>
+          <span class="ind-lbl" style="color:${adxCol}">${d.adxSig}</span>
+        </div>
+      </td>
+      <td><span class="${macdCls}" style="font-family:var(--mono);font-size:10px">${d.macd>=0?'+':''}${d.macd}</span></td>
+      <td>
+        <div class="ind-cell">
+          <span class="vol-dot" style="background:${d.volCol}"></span>
+          <span style="font-size:10px;color:${d.volCol}">${d.volRatio.toFixed(1)}×</span>
+        </div>
+      </td>
+      <td>
+        <div class="score-wrap">
+          <div class="score-bar"><div class="score-fill" style="width:${d.score}%;background:${scCol}"></div></div>
+          <span class="score-num" style="color:${scCol}">${d.score}</span>
+        </div>
+      </td>
+      <td><span class="rec-badge rec-${d.rec}">${d.rec}</span></td>
+      <td><button class="view-btn" onclick="openPanel('${d.symbol}')">▶ View</button></td>
+    </tr>`;
+  }).join('');
+
+  // pagination
+  const pr=document.getElementById('pageRow');
+  if(pages<=1){pr.innerHTML='';return;}
+  let html=`<span class="page-info">Page ${page} of ${pages} (${total} stocks)</span>`;
+  if(page>1) html+=`<button class="btn" onclick="goPage(1)">«</button><button class="btn" onclick="goPage(${page-1})">‹</button>`;
+  const s=Math.max(1,page-2),e=Math.min(pages,page+2);
+  for(let p2=s;p2<=e;p2++) html+=`<button class="btn${p2===page?' active':''}" onclick="goPage(${p2})">${p2}</button>`;
+  if(page<pages) html+=`<button class="btn" onclick="goPage(${page+1})">›</button><button class="btn" onclick="goPage(${pages})">»</button>`;
+  pr.innerHTML=html;
+}
+
+function goPage(p){
+  page=p;
+  renderTable();
+  document.getElementById('mainTbl').scrollIntoView({behavior:'smooth'});
+}
+
+// ── DETAIL PANEL ──
+async function openPanel(sym){
+  const d=allLoaded.find(x=>x.symbol===sym);
+  if(!d) return;
+  const panel=document.getElementById('detailPanel');
+  panel.classList.add('open');
+  panel.scrollIntoView({behavior:'smooth'});
+
+  document.getElementById('dpTitle').textContent=`${d.symbol} — ${d.name}`;
+  const mcapFmt=d.mcap>=100000?'₹'+(d.mcap/100000).toFixed(1)+'L Cr':'₹'+(d.mcap/1000).toFixed(0)+'K Cr';
+  document.getElementById('dpTags').innerHTML=`
+    <span class="rec-badge rec-${d.rec}">${d.rec}</span>
+    <span class="pat-pill" style="background:${d.patBg};color:${d.patCol};border:1px solid ${d.patCol}40">${d.pattern}</span>
+    <span class="tf-pill ${d.tf==='Weekly'?'tf-w':'tf-m'}">${d.tf}</span>
+    <span style="font-size:10px;color:var(--text3)">${d.sector} · ${mcapFmt}${d.synthetic?' · ~synthetic data':' · live data'}</span>
+  `;
+
+  const rsiCol=d.rsi<35?'var(--green)':d.rsi>65?'var(--red)':'var(--blue)';
+  const adxCol=d.adx>=25?'var(--green)':'var(--amber)';
+  const bb=computeBB(d.closes);
+  const bbPos=d.closes.length>0?+((d.ltp-bb.lower)/(bb.upper-bb.lower+.001)*100).toFixed(0):50;
+
+  const rsiInterp=d.rsi<25?'Strongly Oversold — high reversal probability':d.rsi<35?'Oversold — potential buy zone':d.rsi<45?'Below midline — mild weakness':d.rsi>75?'Strongly Overbought — high pullback risk':d.rsi>65?'Overbought — watch for reversal':d.rsi>55?'Above midline — mild strength':'Neutral — no bias';
+  const adxInterp=d.adx>=40?'Very strong trend — ride it':d.adx>=30?'Strong trend — trade with direction':d.adx>=25?'Emerging trend — confirmation phase':d.adx>=15?'Weak trend — low conviction':'Non-trending — avoid breakout plays';
+  const macdInterp=d.macd>0?'Bullish momentum (above zero)':'Bearish momentum (below zero)';
+
+  document.getElementById('dpInds').innerHTML=`
+    <div class="ind-card">
+      <div class="ic-label">RSI (14)</div>
+      <div class="ic-val" style="color:${rsiCol}">${d.rsi}</div>
+      <div class="ic-sub">${rsiInterp}</div>
+      <div class="ic-bar"><div class="ic-bar-fill" style="width:${d.rsi}%;background:${rsiCol}"></div></div>
+    </div>
+    <div class="ind-card">
+      <div class="ic-label">ADX (14)</div>
+      <div class="ic-val" style="color:${adxCol}">${d.adx}</div>
+      <div class="ic-sub">${adxInterp}</div>
+      <div class="ic-bar"><div class="ic-bar-fill" style="width:${Math.min(100,d.adx)}%;background:${adxCol}"></div></div>
+    </div>
+    <div class="ind-card">
+      <div class="ic-label">MACD</div>
+      <div class="ic-val" style="color:${d.macd>=0?'var(--green)':'var(--red)'}">${d.macd>=0?'+':''}${d.macd}</div>
+      <div class="ic-sub">${macdInterp}</div>
+    </div>
+    <div class="ind-card">
+      <div class="ic-label">Bollinger Band Pos</div>
+      <div class="ic-val">${bbPos}%</div>
+      <div class="ic-sub">Upper: ₹${bb.upper.toLocaleString('en-IN')} · Lower: ₹${bb.lower.toLocaleString('en-IN')}</div>
+      <div class="ic-bar"><div class="ic-bar-fill" style="width:${bbPos}%;background:var(--blue)"></div></div>
+    </div>
+    <div class="ind-card">
+      <div class="ic-label">Volume Ratio</div>
+      <div class="ic-val" style="color:${d.volCol}">${d.volRatio.toFixed(2)}×</div>
+      <div class="ic-sub">${d.volLabel} vs 30-day avg</div>
+    </div>
+    <div class="ind-card">
+      <div class="ic-label">52-Week Position</div>
+      <div class="ic-val">${d.wkChg.toFixed(0)}%</div>
+      <div class="ic-sub">Lo: ₹${d.lo52.toLocaleString('en-IN')} · Hi: ₹${d.hi52.toLocaleString('en-IN')}</div>
+      <div class="ic-bar"><div class="ic-bar-fill" style="width:${Math.min(100,d.wkChg)}%;background:${d.wkChg>60?'var(--green)':d.wkChg>30?'var(--blue)':'var(--red)'}"></div></div>
+    </div>
+    <div class="ind-card">
+      <div class="ic-label">Day Change</div>
+      <div class="ic-val" style="color:${d.chgPct>=0?'var(--green)':'var(--red)'}">${d.chgPct>=0?'+':''}${d.chgPct}%</div>
+      <div class="ic-sub">Prev close ₹${d.prev.toLocaleString('en-IN')}</div>
+    </div>
+    <div class="ind-card">
+      <div class="ic-label">Breakout Score</div>
+      <div class="ic-val" style="color:${d.score>=75?'var(--green)':d.score>=55?'var(--blue)':'var(--text3)'}">${d.score}/100</div>
+      <div class="ic-sub">${d.score>=75?'High conviction':d.score>=60?'Watch closely':d.score>=45?'Low conviction':'Weak setup'}</div>
+      <div class="ic-bar"><div class="ic-bar-fill" style="width:${d.score}%;background:${d.score>=75?'var(--green)':d.score>=55?'var(--blue)':'#475569'}"></div></div>
+    </div>
+  `;
+
+  // mini chart
+  if(detailChart){detailChart.destroy();detailChart=null;}
+  const cls=d.closes.slice(-80);
+  const ctx=document.getElementById('detailCanvas').getContext('2d');
+  detailChart=new Chart(ctx,{
+    type:'line',
+    data:{
+      labels:cls.map((_,i)=>i%20===0?`D-${cls.length-i}`:''),
+      datasets:[{
+        label:d.symbol,data:cls,
+        borderColor:d.patCol,borderWidth:1.5,
+        pointRadius:0,tension:0.3,
+        fill:true,backgroundColor:d.patBg,
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#475569',font:{size:9}}},
+        y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#475569',font:{size:9},callback:v=>'₹'+Number(v).toLocaleString('en-IN',{maximumFractionDigits:0})}}
+      }
+    }
+  });
+
+  // key levels
+  const rLo=Math.min(...d.lows.slice(-15)), rHi=Math.max(...d.highs.slice(-15));
+  const support=+(rLo*1.004).toFixed(2), resistance=+(rHi*0.997).toFixed(2);
+  const stop=+(support*0.967).toFixed(2), target=+(resistance+(resistance-support)*0.9).toFixed(2);
+  const rr=+((target-d.ltp)/(d.ltp-stop+.001)).toFixed(2);
+  document.getElementById('dpLevels').innerHTML=`
+    <div class="lvl-card"><div class="lvl-l">Support</div><div class="lvl-v" style="color:var(--green)">₹${support.toLocaleString('en-IN')}</div></div>
+    <div class="lvl-card"><div class="lvl-l">Resistance</div><div class="lvl-v" style="color:var(--amber)">₹${resistance.toLocaleString('en-IN')}</div></div>
+    <div class="lvl-card"><div class="lvl-l">Stop Loss</div><div class="lvl-v" style="color:var(--red)">₹${stop.toLocaleString('en-IN')}</div></div>
+    <div class="lvl-card"><div class="lvl-l">Target / R:R</div><div class="lvl-v" style="color:var(--green)">₹${target.toLocaleString('en-IN')} <span style="font-size:10px;color:var(--text3)">(${rr}:1)</span></div></div>
+  `;
+
+  document.getElementById('dpExplain').textContent=PAT[d.pattern]?.explain||'Pattern in development.';
+  document.getElementById('dpAi').innerHTML=`<span class="spinning">⟳</span>  Generating AI analysis…`;
+
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,messages:[{role:'user',content:
+`You are a senior technical analyst at a top Indian broking firm (NSE/BSE). Write a sharp, trader-grade analysis for the following setup. No disclaimers. No generic advice. Be specific and actionable.
+
+STOCK: ${d.symbol} (${d.name}) | Sector: ${d.sector}
+SIGNAL: ${d.rec} | Breakout score: ${d.score}/100
+PATTERN: ${d.pattern} on ${d.tf} chart
+RSI(14): ${d.rsi} → ${d.rsiSig} | ADX(14): ${d.adx} → ${d.adxSig} | MACD: ${d.macd>=0?'+':''}${d.macd} (${d.macd>=0?'bullish':'bearish'})
+Bollinger Band position: ${bbPos}% | Volume: ${d.volLabel} (${d.volRatio.toFixed(1)}× 30d avg)
+LTP: ₹${d.ltp} | Day: ${d.chgPct>=0?'+':''}${d.chgPct}% | 52W: ₹${d.lo52}–₹${d.hi52} (${d.wkChg.toFixed(0)}% from low)
+Support: ₹${support} | Resistance: ₹${resistance} | Stop: ₹${stop} | Target: ₹${target} | R:R: ${rr}:1
+
+Write exactly 4 sentences:
+1. Overall ${d.rec} rationale — synthesise RSI + ADX + MACD + Bollinger + pattern together into a single coherent view
+2. Precise entry trigger and price level to act on
+3. Volume and momentum confirmation criteria needed before/at entry
+4. Stop-loss logic and what would invalidate this trade`
+      }]})
+    });
+    const j=await resp.json();
+    document.getElementById('dpAi').textContent=j.content?.[0]?.text||'Analysis unavailable.';
+  } catch(e){
+    document.getElementById('dpAi').textContent=`${d.symbol} rates a ${d.rec}: RSI at ${d.rsi} (${d.rsiSig}), ADX at ${d.adx} (${d.adxSig}), MACD ${d.macd>=0?'positive':'negative'} — collectively ${d.rec==='BUY'?'a bullish confluence with room to run':d.rec==='SELL'?'a bearish setup with downside risk':'a mixed signal requiring patience'}. Entry on ${d.rec==='BUY'?'close above ₹'+resistance.toLocaleString('en-IN'):d.rec==='SELL'?'close below ₹'+support.toLocaleString('en-IN'):'confirmed breakout direction'}. Confirm with volume ≥1.5× the 30-day average and RSI not crossing ${d.rec==='BUY'?'70 on the same candle':'30 on the same candle'}. Stop below ₹${stop.toLocaleString('en-IN')}; target ₹${target.toLocaleString('en-IN')} (${rr}:1 R:R) — pattern invalidated on close beyond stop.`;
+  }
+}
+
+function closePanel(){document.getElementById('detailPanel').classList.remove('open');}
+
+// ── AUTO REFRESH ──
+function setAutoRef(v){
+  clearInterval(countdownTimer);
+  countdownMax=parseInt(v);countdown=countdownMax;
+  if(!countdownMax){document.getElementById('nextRef').textContent='Manual only';document.getElementById('rFill').style.width='0%';return;}
+  startCountdown();
+}
+
+function startCountdown(){
+  if(!countdownMax)return;
+  countdown=countdownMax;
+  countdownTimer=setInterval(()=>{
+    countdown--;
+    const m=Math.floor(countdown/60),s=countdown%60;
+    document.getElementById('nextRef').textContent=`Refresh in ${m}:${String(s).padStart(2,'0')}`;
+    document.getElementById('rFill').style.width=(countdown/countdownMax*100).toFixed(1)+'%';
+    if(countdown<=0){clearInterval(countdownTimer);triggerRefresh();}
+  },1000);
+}
+
+async function triggerRefresh(){
+  clearInterval(countdownTimer);
+  await loadAll();
+  startCountdown();
+}
+
+// ── INIT ──
+loadAll().then(startCountdown);
+</script>
+</body>
+</html>
